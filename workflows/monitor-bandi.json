@@ -1,0 +1,112 @@
+{
+  "name": "Gestione Errori",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1d3ae208-bc05-49a3-bb73-40c7a2d7beab",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Leggi canali').all().find(r => r.json.tipo_messaggio === 'errori' && r.json.attivo === 'si').json.destinazione }}",
+        "text": "=⚠️ ERRORE nel workflow \"{{ $('Error Trigger').first().json.workflow.name }}\"\n\nNodo: {{ $('Error Trigger').first().json.execution.lastNodeExecuted }}\n\nMotivo: {{ $('Error Trigger').first().json.execution.error.message }}\n\nOra: {{ $now.format('dd/MM/yyyy HH:mm') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f2b555fd-4be5-44ad-93a1-0fce76a94716",
+      "name": "Send a text message",
+      "webhookId": "ef5c73b1-a5cb-45c9-a05e-7f56b1e98eb2",
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "iHzm93s1Pig2o2rR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk",
+          "mode": "list",
+          "cachedResultName": "config_bandi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1582798782,
+          "mode": "list",
+          "cachedResultName": "Canali",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit#gid=1582798782"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1ab0202b-30df-47d3-90ed-dbb5d721f3aa",
+      "name": "Lettura canali notifiche",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rTajo45hQpUtGzBI",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Lettura canali notifiche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lettura canali notifiche": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "15247cc1-9418-450c-9079-ea1df75d4c65",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fd162f1084299d04e25484e5ab497feb9b5f4c26bb7bc5b27f1879f5d71dbe81"
+  },
+  "nodeGroups": [],
+  "id": "fWh2N8gh3FdIkSdU",
+  "tags": []
+}

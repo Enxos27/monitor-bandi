@@ -1,0 +1,1546 @@
+{
+  "name": "Prova Tecnica di selezione",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        -112
+      ],
+      "id": "f00eaa2c-6a75-4620-be86-28278c6d1d1c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk",
+          "mode": "list",
+          "cachedResultName": "config_bandi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1327683397,
+          "mode": "list",
+          "cachedResultName": "Impostazioni",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit#gid=1327683397"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        -112
+      ],
+      "id": "839f5b1a-6458-4362-b00e-5edd380a2800",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rTajo45hQpUtGzBI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "//Il foglio restituisce una riga per ogni impostazione; questo nodo le trasforma in un unico oggetto\nconst conf = {};\nfor (const item of $input.all()) {\n  conf[item.json.chiave] = item.json.valore;\n}\nreturn [{ json: conf }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -112
+      ],
+      "id": "b9beaf11-fa23-4139-8205-40208223f5dd",
+      "name": "Impostazioni in oggetto"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4ff141fe-0e42-49b0-b2b7-2e5201c2e7f3",
+              "leftValue": "={{ $now.hour % $json.frequenza_ore_default }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        544,
+        -112
+      ],
+      "id": "78edc9a8-aa86-4cc5-beb5-922ecf7f8f6a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "rss",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "e7b0bcbf-d937-4c6a-ac3b-54115321d3ae"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "6d2e7ef7-1b4d-46d8-8bed-e37698fa7189",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "html",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "8b9dbe85-f349-409e-9c6c-902ce9a516ca",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1152,
+        -160
+      ],
+      "id": "79b335c3-a22a-4b99-a3f5-86f4f0d7a34e",
+      "name": "Smista per tipo"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk",
+          "mode": "list",
+          "cachedResultName": "config_bandi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1455798798,
+          "mode": "list",
+          "cachedResultName": "Fonti",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit#gid=1455798798"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        -128
+      ],
+      "id": "bde65d50-5c00-4512-855d-60b49330367a",
+      "name": "Leggi fonti",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rTajo45hQpUtGzBI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cde9dff1-f32c-4fba-8ad9-f401f5f8e148",
+              "leftValue": "={{ $json.attiva }}",
+              "rightValue": "si",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        960,
+        -128
+      ],
+      "id": "524c0d4c-cd8e-4f30-9974-82400574ca9e",
+      "name": "Solo fonti attive"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1696,
+        -528
+      ],
+      "id": "6de4f4b5-3132-4db1-a1d1-96768da9a96e",
+      "name": "Una fonte alla volta"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        -464
+      ],
+      "id": "2b15b68d-06ae-4754-b61a-be0838077435",
+      "name": "Leggi feed RSS",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// La fonte che stiamo elaborando in questo giro del loop\nconst fonte = $('Una fonte alla volta').first().json;\nconst righe = $input.all().map(i => i.json);\n\n// Caso 1: il portale non ha risposto nemmeno dopo 3 tentativi\nif (righe.length && righe[0].error) {\n  return [{ json: {\n    tipo_record: 'errore',\n    fonte_id: fonte.id,\n    fonte_nome: fonte.nome,\n    errore: String(righe[0].error.message || righe[0].error)\n  }}];\n}\n\n// Caso 2: il feed ha risposto ma è vuoto\nconst elementi = righe.filter(r => r.link);\nif (elementi.length === 0) {\n  return [{ json: { tipo_record: 'vuoto', fonte_id: fonte.id, fonte_nome: fonte.nome } }];\n}\n\n// Caso 3: normalizzo ogni elemento nello schema comune\nreturn elementi.map(r => ({ json: {\n  tipo_record: 'bando',\n  id_bando: `${fonte.id}|${r.link.trim()}`,\n  fonte_id: fonte.id,\n  fonte_nome: fonte.nome,\n  titolo: (r.title || '').trim(),\n  url: r.link.trim(),\n  data_pubblicazione: r.isoDate || r.pubDate || null,\n  testo: (r.contentSnippet || r.content || '').replace(/\\s+/g, ' ').trim().slice(0, 2000),\n  ente: null,\n  scadenza: null,\n  importo: null\n}}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2128,
+        -464
+      ],
+      "id": "3e042f17-76fa-43b6-9689-02d4f149dc2f",
+      "name": "Normalizza RSS"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e87dc19e-a202-492b-9b8c-1dd3eb294e54",
+              "leftValue": "={{ $json.tipo_record }}",
+              "rightValue": "bando",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        3472,
+        496
+      ],
+      "id": "4a96a256-69ec-4a1a-a6ef-3e5b1a297f6d",
+      "name": "Solo Bandi"
+    },
+    {
+      "parameters": {
+        "value": "={{ $json.titolo + ' ' + $json.testo }}",
+        "dataPropertyName": "hash_contenuto"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        3696,
+        496
+      ],
+      "id": "80a64144-43a3-4824-9db5-9fc4cc5a842d",
+      "name": "Impronta contenuto"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Costruisco la memoria: per ogni id_bando, l'ultimo hash visto\nconst visti = {};\nfor (const r of $('Leggi bandi visti').all()) {\n  if (r.json.id_bando) visti[r.json.id_bando] = r.json.hash_contenuto;\n}\n\n// 2. Confronto ogni bando appena letto con la memoria\nconst risultato = [];\nfor (const item of $('Impronta contenuto').all()) {\n  const b = item.json;\n  if (!(b.id_bando in visti)) {\n    risultato.push({ json: { ...b, novita: 'nuovo' } });\n  } else if (visti[b.id_bando] !== b.hash_contenuto) {\n    risultato.push({ json: { ...b, novita: 'aggiornato' } });\n  }\n  // se è identico non lo aggiungo: già visto\n  visti[b.id_bando] = b.hash_contenuto; // evita doppioni nello stesso giro\n}\nreturn risultato;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4112,
+        496
+      ],
+      "id": "d0234437-db9a-4819-a2ee-b43886134b1a",
+      "name": "Nuovo o aggiornato?"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1CzIZlFEzDivRjLlTeCCBOqLovzK_dxrFE8TLUs3JdJw",
+          "mode": "list",
+          "cachedResultName": "stato_bandi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CzIZlFEzDivRjLlTeCCBOqLovzK_dxrFE8TLUs3JdJw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "bandi_visti",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CzIZlFEzDivRjLlTeCCBOqLovzK_dxrFE8TLUs3JdJw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3888,
+        496
+      ],
+      "id": "3e8ac911-08ba-49e6-bf49-0a40e25beb20",
+      "name": "Leggi bandi visti",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rTajo45hQpUtGzBI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1CzIZlFEzDivRjLlTeCCBOqLovzK_dxrFE8TLUs3JdJw",
+          "mode": "list",
+          "cachedResultName": "stato_bandi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CzIZlFEzDivRjLlTeCCBOqLovzK_dxrFE8TLUs3JdJw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "bandi_visti",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CzIZlFEzDivRjLlTeCCBOqLovzK_dxrFE8TLUs3JdJw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_bando": "={{ $json.id_bando }}",
+            "fonte_id": "={{ $json.fonte_id }}",
+            "titolo": "={{ $json.titolo }}",
+            "url": "={{ $json.url }}",
+            "hash_contenuto": "={{ $json.hash_contenuto }}",
+            "novita": "={{ $json.novita }}",
+            "stato": "da valutare",
+            "data": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_bando",
+              "displayName": "id_bando",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fonte_id",
+              "displayName": "fonte_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "titolo",
+              "displayName": "titolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hash_contenuto",
+              "displayName": "hash_contenuto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "novita",
+              "displayName": "novita",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "stato",
+              "displayName": "stato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4336,
+        496
+      ],
+      "id": "1418f6b2-a8ad-43a8-bc14-0bcd227897b8",
+      "name": "Registra bandi",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rTajo45hQpUtGzBI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk",
+          "mode": "list",
+          "cachedResultName": "config_bandi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1583988240,
+          "mode": "list",
+          "cachedResultName": "Criteri",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit#gid=1583988240"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4560,
+        496
+      ],
+      "id": "20a17281-63af-44e5-8ad1-1465a1501e58",
+      "name": "Leggi criteri",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rTajo45hQpUtGzBI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk",
+          "mode": "list",
+          "cachedResultName": "config_bandi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1582798782,
+          "mode": "list",
+          "cachedResultName": "Canali",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit#gid=1582798782"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4784,
+        496
+      ],
+      "id": "c694c5cd-b143-4605-9c42-b489a53febda",
+      "name": "Leggi canali",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rTajo45hQpUtGzBI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const conf = $('Impostazioni in oggetto').first().json;\nconst crit = {};\nfor (const r of $('Leggi criteri').all()) crit[r.json.chiave] = r.json.valore;\n\n// Filtro a regole: scarto i titoli con parole escluse (costo zero)\nconst escluse = String(crit.parole_chiave_escluse || '')\n  .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);\nconst bandi = $('Limite per giro').all().map(i => i.json)\n  .filter(b => !escluse.some(p => b.titolo.toLowerCase().includes(p)));\n\n// Gruppi: 1 gruppo = 1 chiamata IA\nconst n = Number(conf.dimensione_gruppo_ia) || 15;\nconst gruppi = [];\nfor (let i = 0; i < bandi.length; i += n) {\n  gruppi.push({ json: {\n    profilo: crit.profilo_interesse,\n    beneficiari: crit.beneficiari,\n    parole_interesse: crit.parole_chiave_incluse || 'nessuna indicazione',\n    enti: crit.enti || 'nessuna preferenza',\n    bandi: bandi.slice(i, i + n).map(b => ({\n      id_bando: b.id_bando, titolo: b.titolo, fonte: b.fonte_nome,\n      testo: (b.testo || '').slice(0, 800)\n    }))\n  }});\n}\nreturn gruppi;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5008,
+        496
+      ],
+      "id": "f6b689b8-fca7-4e66-b373-f11227599291",
+      "name": "Prepara gruppi per IA"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sei un assistente che valuta bandi pubblici per un'azienda.\n\nPROFILO DI INTERESSE: {{ $json.profilo }}\nBENEFICIARI DI INTERESSE: {{ $json.beneficiari }}\nPAROLE CHE INDICANO INTERESSE: {{ $json.parole_interesse }}\nENTI PREFERITI: {{ $json.enti }}\n\nLe parole e gli enti sono indicazioni che aumentano lo score, non requisiti: un bando pertinente al profilo resta valido anche se non le contiene.\n\nValuta OGNI bando in modo indipendente, senza confrontarlo con gli altri dell'elenco.\n\nPer ogni bando restituisci:\n1. e_bando: true se è davvero un bando, avviso o opportunità di finanziamento; false se è una notizia, un esito o una graduatoria.\n2. score da 0 a 100, seguendo questa griglia:\n   - 80-100: settore e beneficiari coincidono con il profilo e l'area geografica è ammessa\n   - 60-79: area ammessa, settore o beneficiari coincidono solo in parte\n   - 30-59: attinenza generica\n   - 0-29: non pertinente, OPPURE area geografica non ammessa dal profilo (anche se il settore coincide)\n3. motivo: una frase che spiega lo score in base alla griglia.\n4. ente: il nome dell'ente pubblico che emette il bando (es. \"Regione Lazio\"), non il nome del sito web. Se non è chiaro, null.\n5. scadenza (formato AAAA-MM-GG) e importo, solo se presenti nel testo, altrimenti null.\nNon inventare informazioni che non sono nel testo. Usa esattamente gli id_bando forniti.\n\nBANDI:\n{{ JSON.stringify($json.bandi) }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        5216,
+        496
+      ],
+      "id": "d35d98ab-4fa5-473c-b438-f7e3db3171e3",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"valutazioni\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"id_bando\": { \"type\": \"string\" },\n          \"e_bando\":  { \"type\": \"boolean\" },\n          \"score\":    { \"type\": \"number\" },\n          \"motivo\":   { \"type\": \"string\" },\n          \"ente\":     { \"type\": [\"string\", \"null\"] },\n          \"scadenza\": { \"type\": [\"string\", \"null\"] },\n          \"importo\":  { \"type\": [\"string\", \"null\"] }\n        },\n        \"required\": [\"id_bando\", \"e_bando\", \"score\", \"motivo\"]\n      }\n    }\n  },\n  \"required\": [\"valutazioni\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        5360,
+        704
+      ],
+      "id": "29118e16-cc1c-4093-9ec0-e1abde845edf",
+      "name": "Structured Output Parser",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "74c2e70b-46d7-4fbd-baf8-91d95cfefaa6",
+              "leftValue": "={{ $json.e_bando }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e66dcaf5-4c41-44a2-9ce4-a98be55e216a",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": "={{ Number($('Leggi criteri').all().find(r => r.json.chiave === 'soglia_score').json.valore) }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        5808,
+        496
+      ],
+      "id": "17ad6cc4-c129-4687-a06b-8981cfeffc48",
+      "name": "Da notificare?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Leggi canali').all().find(r => r.json.tipo_messaggio === 'bandi' && r.json.attivo === 'si').json.destinazione }}",
+        "text": "={{ $json.messaggio }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6096,
+        384
+      ],
+      "id": "d6211f95-83a0-4493-836f-dce4d7f9ce47",
+      "name": "Notifica bando",
+      "webhookId": "8cb0e11f-50c5-4872-91b1-d00ef4c50037",
+      "credentials": {
+        "telegramApi": {
+          "id": "iHzm93s1Pig2o2rR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst data = d => /^\\d{4}-\\d{2}-\\d{2}$/.test(d || '') ? d.split('-').reverse().join('/') : 'n.d.';\nconst euro = i => /^\\d+(\\.\\d+)?$/.test(String(i || '')) ? Number(i).toLocaleString('it-IT') + ' €' : (i || 'n.d.');\n\n// Regole dal foglio Criteri\nconst crit = {};\nfor (const r of $('Leggi criteri').all()) crit[r.json.chiave] = r.json.valore;\nconst giorniMin = Number(crit.giorni_minimi_alla_scadenza) || 0;\nconst importoMin = Number(crit.importo_minimo_euro) || 0;\nconst oggi = new Date();\n\nconst originali = $('Limite per giro').all().map(i => i.json);\nconst risultati = [];\n\nfor (const item of $input.all()) {\n  for (const v of (item.json.output?.valutazioni || [])) {\n    const b = originali.find(x => x.id_bando === v.id_bando);\n    if (!b) continue; // id inventato dall'IA: lo ignoro\n    const r = { ...b, ...v };\n\n    // Regola 1: scarto i bandi che scadono troppo presto (solo se la scadenza è nota)\n    if (giorniMin && /^\\d{4}-\\d{2}-\\d{2}$/.test(r.scadenza || '')) {\n      const giorni = (new Date(r.scadenza) - oggi) / 86400000;\n      if (giorni < giorniMin) continue;\n    }\n    // Regola 2: scarto i bandi sotto l'importo minimo (solo se l'importo è noto)\n    if (importoMin && /^\\d+(\\.\\d+)?$/.test(String(r.importo || '')) && Number(r.importo) < importoMin) continue;\n\n    const intestazione = r.novita === 'aggiornato' ? '🔄 <b>BANDO AGGIORNATO</b>' : '🆕 <b>NUOVO BANDO</b>';\n    r.messaggio = [\n      `${intestazione} · score ${r.score}/100`,\n      '',\n      `<b>${esc(r.titolo)}</b>`,\n      '',\n      `🏛 ${esc(r.ente || r.fonte_nome)}`,\n      `📅 Scadenza: ${data(r.scadenza)}`,\n      `💶 Importo: ${esc(euro(r.importo))}`,\n      '',\n      `💡 ${esc(r.motivo)}`,\n      '',\n      `🔗 <a href=\"${esc(r.url)}\">Apri il bando</a>`\n    ].join('\\n');\n\n    risultati.push({ json: r });\n  }\n}\nreturn risultati;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5584,
+        496
+      ],
+      "id": "ef8bd60c-0034-4f9a-8a65-c23a24665458",
+      "name": "Controlla risposta IA -- Prepara messaggio"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7a74c049-9351-4606-909a-253677405ae3",
+              "leftValue": "={{ $json.tipo_record }}",
+              "rightValue": "bando",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        3968,
+        -224
+      ],
+      "id": "dddfcdb3-951f-457d-a2c6-ef2edf6da0bd",
+      "name": "Solo fonti con problemi"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Toglie tag HTML e codici strani, tiene una frase breve\nconst pulisci = s => String(s || '')\n  .replace(/<[^>]*>/g, ' ')\n  .replace(/&#(\\d+);/g, (m, n) => String.fromCharCode(n))\n  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"')\n  .replace(/\\\\n|\\n/g, ' ')\n  .replace(/\\s+/g, ' ').trim()\n  .slice(0, 120);\n\n// Traduce gli errori più comuni in italiano comprensibile\nconst spiega = e => {\n  const t = String(e || '');\n  if (/403|Access Denied/i.test(t)) return 'accesso negato dal sito (blocca le richieste automatiche)';\n  if (/404/.test(t)) return 'pagina non trovata (indirizzo cambiato?)';\n  if (/Unexpected close tag|Non-whitespace|Invalid character/i.test(t)) return 'il feed non è leggibile (il sito ha risposto con una pagina diversa dal feed)';\n  if (/Feed not recognized/i.test(t)) return \"l'indirizzo non è un feed RSS valido (controllare il tipo nel foglio)\";\n  if (/timeout|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ENOTFOUND|closed unexpectedly/i.test(t)) return 'sito non raggiungibile o troppo lento';\n  if (/non gestito|manca /i.test(t)) return t;\n  return pulisci(t);\n};\n\n// Segnalo solo i problemi veri (le pagine senza bandi sono normali)\nconst problemi = $('Solo fonti con problemi').all().map(i => i.json)\n  .filter(p => p.tipo_record === 'errore' || p.tipo_record === 'vuoto');\n\nif (!problemi.length) return []; // nessun problema: nessun messaggio\n\nconst righe = problemi.map(p => p.tipo_record === 'errore'\n  ? `• ${p.fonte_nome}: ${spiega(p.errore)}`\n  : `• ${p.fonte_nome}: ${p.dettaglio}`);\n\nreturn [{ json: { messaggio: '⚠️ Fonti con problemi in questo giro:\\n' + righe.join('\\n') } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4368,
+        -224
+      ],
+      "id": "995f7953-7dd3-4d79-adc7-156f3ce5e180",
+      "name": "Riepilogo problemi"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Leggi canali (errori)').all().find(r => r.json.tipo_messaggio === 'errori' && r.json.attivo === 'si').json.destinazione }}",
+        "text": "={{ $json.messaggio }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4560,
+        -224
+      ],
+      "id": "e782578c-8c2d-40e3-b60c-444bcf7d62ad",
+      "name": "Notifica problemi fonti",
+      "webhookId": "da2e68ea-8e9f-4518-8255-107b9ebc89a7",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "iHzm93s1Pig2o2rR",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk",
+          "mode": "list",
+          "cachedResultName": "config_bandi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1582798782,
+          "mode": "list",
+          "cachedResultName": "Canali",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uEX8QiJpu4b5oxuQZg2Fj_sFzsryT7TJb3wK5uuEtFk/edit#gid=1582798782"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4192,
+        -224
+      ],
+      "id": "225cd90e-3f88-46d4-a0fd-0bfabfec265c",
+      "name": "Leggi canali (errori)",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rTajo45hQpUtGzBI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1696,
+        -144
+      ],
+      "id": "7b0e2c2b-b23c-4928-8ae5-cb79218a349a",
+      "name": "Una pagina HTML alla volta"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "dataPropertyName": "html",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "titoli",
+              "cssSelector": "={{ $('Una pagina HTML alla volta').first().json.selettore_css || 'a' }}",
+              "returnArray": true
+            },
+            {
+              "key": "link",
+              "cssSelector": "={{ $('Una pagina HTML alla volta').first().json.selettore_css || 'a' }}",
+              "returnValue": "attribute",
+              "attribute": "href",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        32
+      ],
+      "id": "f2eb7137-834f-4e2f-82e3-70edebdd870c",
+      "name": "Estrai Link",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fonte = $('Una pagina HTML alla volta').first().json;\nconst conf = $('Impostazioni in oggetto').first().json;\nconst pagina = $('Scarica pagina').first()?.json || {};\nconst estratto = $input.first()?.json || {};\n\n// 1. Pagina non raggiungibile\nconst err = pagina.error || estratto.error;\nif (err) {\n  return [{ json: { tipo_record: 'errore', fonte_id: fonte.id, fonte_nome: fonte.nome,\n    errore: String(err.message || err) } }];\n}\n\n// 2. Modalità: con selettore (precisa) o generica (parole chiave)\nconst generico = !fonte.selettore_css;\nconst parole = String(conf.parole_link_generiche || '')\n  .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);\n\nif (generico && !parole.length) {\n  return [{ json: { tipo_record: 'errore', fonte_id: fonte.id, fonte_nome: fonte.nome,\n    errore: 'manca parole_link_generiche nella scheda Impostazioni' } }];\n}\n\n// Link relativo → completo\nconst assoluto = (href, base) => {\n  if (/^https?:\\/\\//i.test(href)) return href;\n  if (href.startsWith('//')) return 'https:' + href;\n  const dominio = (base.match(/^(https?:\\/\\/[^\\/]+)/i) || [])[1] || '';\n  if (href.startsWith('/')) return dominio + href;\n  return base.replace(/[^\\/]*$/, '') + href;\n};\n\n// 3. Scorro i link e tengo solo quelli utili\nconst titoli = [].concat(estratto.titoli || []);\nconst link = [].concat(estratto.link || []);\nconst visti = new Set();\nconst bandi = [];\n\ntitoli.forEach((t, i) => {\n  const titolo = String(t || '').replace(/\\s+/g, ' ').trim();\n  const href = String(link[i] || '').trim();\n  if (!titolo || !href || href.startsWith('#') || href.startsWith('javascript') || href.startsWith('mailto')) return;\n  if (generico) {\n    if (titolo.length < 20) return; // scarta voci di menu corte\n    if (!parole.some(p => titolo.toLowerCase().includes(p))) return;\n  }\n  const url = assoluto(href, fonte.url);\n  if (visti.has(url)) return;\n  visti.add(url);\n  bandi.push({ json: {\n    tipo_record: 'bando', id_bando: `${fonte.id}|${url}`,\n    fonte_id: fonte.id, fonte_nome: fonte.nome, titolo, url,\n    data_pubblicazione: null, testo: titolo, ente: null, scadenza: null, importo: null\n  }});\n});\n\n// 4. Nessun bando: distinguo i due casi\nif (!bandi.length) {\n  return [{ json: {\n    // pagina con link ma senza bandi = normale; pagina senza link = problema\n    tipo_record: titoli.length ? 'nessun_bando' : 'vuoto',\n    fonte_id: fonte.id, fonte_nome: fonte.nome,\n    dettaglio: titoli.length\n      ? `${titoli.length} link, nessun bando`\n      : '0 link nella pagina: sito dinamico o struttura cambiata'\n  }}];\n}\nreturn bandi;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        32
+      ],
+      "id": "3f62dfeb-0c24-4b2a-90e2-71f4a9dbb972",
+      "name": "Normalizza HTML"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1664,
+        288
+      ],
+      "id": "6a137b3e-0025-46dd-9e35-809ab7a7c20e",
+      "name": "Una fonte PDF alla volta"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "html"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1840,
+        512
+      ],
+      "id": "48804ac2-7f03-4326-b348-78c3cfc10ef4",
+      "name": "Scarica indice PDF",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fonte = $('Una fonte PDF alla volta').first().json;\nconst conf = $('Impostazioni in oggetto').first().json;\nconst pagina = $('Scarica indice PDF').first()?.json || {};\nconst estratto = $input.first()?.json || {};\n\n// Caso 1: pagina indice non raggiungibile\nconst err = pagina.error || estratto.error;\nif (err) {\n  return [{ json: { tipo_record: 'errore', fonte_id: fonte.id, fonte_nome: fonte.nome,\n    errore: String(err.message || err) } }];\n}\n\n// Trasforma un link relativo in completo\nconst assoluto = (href, base) => {\n  if (/^https?:\\/\\//i.test(href)) return href;\n  if (href.startsWith('//')) return 'https:' + href;\n  const dominio = (base.match(/^(https?:\\/\\/[^\\/]+)/i) || [])[1] || '';\n  if (href.startsWith('/')) return dominio + href;\n  return base.replace(/[^\\/]*$/, '') + href;\n};\n\nconst titoli = [].concat(estratto.titoli || []);\nconst link = [].concat(estratto.link || []);\nconst max = Number(conf.max_pdf_per_fonte) || 3;\n\n// Caso 2: registro i PDF più recenti come \"bandi\" da valutare\nconst bandi = [];\nfor (let i = 0; i < link.length && bandi.length < max; i++) {\n  const href = String(link[i] || '').trim();\n  if (!href) continue;\n  const url = assoluto(href, fonte.url);\n  const nome = String(titoli[i] || '').replace(/\\s+/g, ' ').trim() || url.split('/').pop();\n  bandi.push({ json: {\n    tipo_record: 'bando', id_bando: `${fonte.id}|${url}`,\n    fonte_id: fonte.id, fonte_nome: fonte.nome,\n    titolo: nome, url,\n    data_pubblicazione: null,\n    testo: `Documento PDF pubblicato da ${fonte.nome}: ${nome}`,\n    ente: null, scadenza: null, importo: null\n  }});\n}\n\n// Caso 3: nessun PDF trovato nella pagina\nif (!bandi.length) {\n  return [{ json: { tipo_record: 'vuoto', fonte_id: fonte.id, fonte_nome: fonte.nome,\n    dettaglio: `link PDF trovati nella pagina: ${link.length}` } }];\n}\nreturn bandi;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2272,
+        512
+      ],
+      "id": "b4d6dd7e-fbbd-463a-b100-44d96c98f46d",
+      "name": "Normalizza PDF"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3616,
+        -256
+      ],
+      "id": "da6d7a4b-a5a6-4515-8ea0-518fb81054df",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: {\n  tipo_record: 'errore',\n  fonte_id: i.json.id,\n  fonte_nome: i.json.nome,\n  errore: `tipo \"${i.json.tipo}\" non gestito: controlla la colonna tipo nel foglio Fonti`\n}}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        1104
+      ],
+      "id": "3ce1ba88-8771-4566-bbe3-de979aafb11b",
+      "name": "Tipo non gestito"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "html"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1856,
+        32
+      ],
+      "id": "a566afce-440d-4f49-a8ae-7bc4385b0aa9",
+      "name": "Scarica pagina",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "dataPropertyName": "html",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "titoli",
+              "cssSelector": "=a[href$=\".pdf\"], a[href$=\".PDF\"]",
+              "returnArray": true
+            },
+            {
+              "key": "link",
+              "cssSelector": "=a[href$=\".pdf\"], a[href$=\".PDF\"]",
+              "returnValue": "attribute",
+              "attribute": "href",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        2048,
+        512
+      ],
+      "id": "4b6b56d8-7066-4f04-ae84-dc980c8c09f9",
+      "name": "Prepara PDF",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "maxItems": "={{ $('Impostazioni in oggetto').first().json.dimensione_gruppo_ia * $('Impostazioni in oggetto').first().json.max_chiamate_ia_per_giro }}"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        4224,
+        336
+      ],
+      "id": "c4b17f39-ac0a-48d7-b0c9-51bc3ffcf8b4",
+      "name": "Limite per giro"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        5216,
+        704
+      ],
+      "id": "468dfcce-16f2-45e4-bfff-3202f97e336a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TOfLlTE7UKse80f7",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Impostazioni in oggetto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Impostazioni in oggetto": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Leggi fonti",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leggi fonti": {
+      "main": [
+        [
+          {
+            "node": "Solo fonti attive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo fonti attive": {
+      "main": [
+        [
+          {
+            "node": "Smista per tipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Smista per tipo": {
+      "main": [
+        [
+          {
+            "node": "Una fonte alla volta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Una pagina HTML alla volta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Una fonte PDF alla volta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tipo non gestito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una fonte alla volta": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Leggi feed RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leggi feed RSS": {
+      "main": [
+        [
+          {
+            "node": "Normalizza RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizza RSS": {
+      "main": [
+        [
+          {
+            "node": "Una fonte alla volta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo Bandi": {
+      "main": [
+        [
+          {
+            "node": "Impronta contenuto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Impronta contenuto": {
+      "main": [
+        [
+          {
+            "node": "Leggi bandi visti",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leggi bandi visti": {
+      "main": [
+        [
+          {
+            "node": "Nuovo o aggiornato?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nuovo o aggiornato?": {
+      "main": [
+        [
+          {
+            "node": "Limite per giro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registra bandi": {
+      "main": [
+        [
+          {
+            "node": "Leggi criteri",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leggi criteri": {
+      "main": [
+        [
+          {
+            "node": "Leggi canali",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leggi canali": {
+      "main": [
+        [
+          {
+            "node": "Prepara gruppi per IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepara gruppi per IA": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Controlla risposta IA -- Prepara messaggio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Da notificare?": {
+      "main": [
+        [
+          {
+            "node": "Notifica bando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Controlla risposta IA -- Prepara messaggio": {
+      "main": [
+        [
+          {
+            "node": "Da notificare?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo fonti con problemi": {
+      "main": [
+        [
+          {
+            "node": "Leggi canali (errori)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Riepilogo problemi": {
+      "main": [
+        [
+          {
+            "node": "Notifica problemi fonti",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leggi canali (errori)": {
+      "main": [
+        [
+          {
+            "node": "Riepilogo problemi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una pagina HTML alla volta": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Scarica pagina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estrai Link": {
+      "main": [
+        [
+          {
+            "node": "Normalizza HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizza HTML": {
+      "main": [
+        [
+          {
+            "node": "Una pagina HTML alla volta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una fonte PDF alla volta": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ],
+        [
+          {
+            "node": "Scarica indice PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scarica indice PDF": {
+      "main": [
+        [
+          {
+            "node": "Prepara PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizza PDF": {
+      "main": [
+        [
+          {
+            "node": "Una fonte PDF alla volta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Solo Bandi",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Solo fonti con problemi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tipo non gestito": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Scarica pagina": {
+      "main": [
+        [
+          {
+            "node": "Estrai Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepara PDF": {
+      "main": [
+        [
+          {
+            "node": "Normalizza PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limite per giro": {
+      "main": [
+        [
+          {
+            "node": "Registra bandi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "fWh2N8gh3FdIkSdU",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "14565569-63a2-450e-bdce-b53b195b00b5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fd162f1084299d04e25484e5ab497feb9b5f4c26bb7bc5b27f1879f5d71dbe81"
+  },
+  "nodeGroups": [],
+  "id": "ikJ8qjJbr6cBbXCJ",
+  "tags": []
+}
